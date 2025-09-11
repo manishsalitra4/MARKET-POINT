@@ -2,6 +2,8 @@ import { BrowserRouter as Router, Routes, Route, NavLink } from "react-router-do
 import './App.css'
 import Signin from './components/signin'
 import Signup from './components/signup'
+// import Events from './components/events'
+import EventCreation from "./components/EventCreation"
 
 function App() {
   return (
@@ -11,11 +13,14 @@ function App() {
         <nav>
           <NavLink to="/signup" className={({isActive}) => isActive ? 'active' : undefined}>Sign Up</NavLink>
           <NavLink to="/signin" className={({isActive}) => isActive ? 'active' : undefined}>Sign In</NavLink>
+          <NavLink to="/events" className={({isActive}) => isActive ? 'active' : undefined}>Events</NavLink>
+
         </nav>
       </div>
 
       <div className="form-container">
         <Routes>
+          <Route path="/events" element={<EventCreation />} />
           <Route path="/signup" element={<Signup />} />
           <Route path="/signin" element={<Signin />} />
         </Routes>
