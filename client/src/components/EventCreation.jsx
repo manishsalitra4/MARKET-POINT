@@ -3,7 +3,6 @@ import "../styles/EventCreation.css";
 import Questionnaire from "./Questionnaire";
 import Rfq from "./Rfq";
 import Auction from "./Auction";
-import Lots from "./Lots";
 
 export default function EventCreation() {
   const [formData, setFormData] = useState({
@@ -13,10 +12,9 @@ export default function EventCreation() {
   });
 
   const eventComponents = {
-    Questionnaire: <Questionnaire />,
-    RFQ: <Rfq />,
-    Auction: <Auction />,
-    Lots: <Lots />,
+    Questionnaire: Questionnaire ,
+    RFQ: Rfq ,
+    Auction: Auction ,
   };
 
   const handleChange = (e) => {
@@ -48,11 +46,24 @@ export default function EventCreation() {
     });
   };
 
+  const handleRemove = (type) => {
+    setFormData((prev) => ({
+      ...prev,
+      eventType: prev.eventType.filter((t) => t !== type)
+    }));
+  };
+
   return (
     <div className="container">
-      <h2>Create Event</h2>
+      <nav>
+        <ul style={{ display: "flex", gap: "16px", listStyle: "none" }}>
+          <li><a href="#settings">Event Settings</a></li>
+          <li><a href="#rfq-auction-questionnaire">RFQ/Auction/Questionnaire</a></li>
+          <li><a href="#participants">Invite Participants</a></li>
+          <li><a href="#review">Review and Submit</a></li>
+        </ul>
+      </nav>
 
-   
       <div className="step-content">
         <h3>Step 1: Basic Info</h3>
         <input
@@ -72,7 +83,7 @@ export default function EventCreation() {
           className="input"
         />
 
-        {/* Checkboxes */}
+      
         <label>
           <input
             type="checkbox"
@@ -103,26 +114,11 @@ export default function EventCreation() {
       </div>
 
       <div className="rfq-auction-questionnaire-content">
-        {formData.eventType.map((type) =>  eventComponents[type] || null)}
+        {formData.eventType.map((type) => {
+          const Component = eventComponents[type];
+          return Component ? (<Component  onRemove={() => handleRemove(type)} />) : null;
+        })}
       </div>
-      
-      {/* {formData.eventType.includes("RFQ") && (
-        <div className="rfq-content">
-          <Rfq />
-        </div>
-      )}
-
-      {formData.eventType.includes("Auction") && (
-        <div className="auction-content">
-          <Auction />
-        </div>
-      )}
-
-      {formData.eventType.includes("Questionnaire") && (
-        <div className="questionnaire-content">
-          <Questionnaire />
-        </div>
-      )} */}
     </div>
   );
 }

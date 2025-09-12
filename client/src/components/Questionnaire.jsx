@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 
-function Questionnaire() {
+function Questionnaire({onRemove}) {
   const [questionnaires, setQuestionnaires] = useState([
     { name: "", Deadline: "" }
   ]);
@@ -18,9 +18,16 @@ function Questionnaire() {
     setQuestionnaires([...questionnaires, { name: "", Deadline: "" }]);
   };
 
+
   const removeQuestionnaire = (index) => {
-    setQuestionnaires(questionnaires.filter((_, i) => i !== index));
-  };
+    const updated = questionnaires.filter((_, i) => i !== index);
+    setQuestionnaires(updated);
+
+    if (updated.length === 0) {
+      onRemove();
+    }
+};
+
 
   return (
     <>
@@ -52,8 +59,9 @@ function Questionnaire() {
           <button onClick={() => removeQuestionnaire(index)}>Remove Questionnaire</button>
         </div>
       ))}
-
-      <button onClick={addQuestionnaire}>Add Questionnaire</button>
+      {questionnaires.length > 0 && (
+        <button onClick={addQuestionnaire}>Add Questionnaire</button>
+      )}
     </>
   );
 }
