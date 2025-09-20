@@ -1,4 +1,4 @@
-import React from "react"
+import React, { useState } from "react"
 
 function Events() {
   const [events, setEvents] = useState([]);

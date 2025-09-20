@@ -21,7 +21,7 @@ function Signup() {
         if (formData.password !== formData.confirmpassword) {
             setError("Passwords do not match");
         }
-    }
+   }
 
     return (
         <div className="signup-form">

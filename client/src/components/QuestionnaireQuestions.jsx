@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import Input from "./Input";
 
 function QuestionnaireQuestions() {
   const [questionData, setQuestionData] = useState([
@@ -9,7 +10,7 @@ function QuestionnaireQuestions() {
           name: "",
           description: "",
           type: "text",
-          options: [""],
+          options: [],
         },
       ],
     },
@@ -22,6 +23,18 @@ function QuestionnaireQuestions() {
     const { name, value } = e.target;
     const updated = [...questionData];
     updated[sectionIndex].questions[questionIndex][name] = value;
+    setQuestionData(updated);
+  };
+  
+  const addOption = (sectionIndex,questionIndex) => {
+    const updated = [...questionData];
+    updated[sectionIndex].questions[questionIndex].options.push({ key: "", value: "" });
+    setQuestionData(updated);
+  };
+
+  const onChangeOptions = (field, newValue, questionIndex,optionIndex, sectionIndex) => {
+    const updated = [...questionData];
+    updated[sectionIndex].questions[questionIndex].options[optionIndex][field] = newValue;
     setQuestionData(updated);
   };
 
@@ -137,6 +150,7 @@ function QuestionnaireQuestions() {
                         Pick One From List
                       </option>
                     </select>
+                    <Input questiontype={q.type} questionData={questionData} sectionIndex={sIndex} questionIndex={qIndex} onChangeOptions={onChangeOptions} addOption= {addOption} />
 
                     <button
                       type="button"
