@@ -1,0 +1,107 @@
+  [1m[35m (1.1ms)[0m  [1m[35mCREATE TABLE "schema_migrations" ("version" varchar NOT NULL PRIMARY KEY) /*application='Server'*/[0m
+  [1m[35m (0.1ms)[0m  [1m[35mCREATE TABLE "ar_internal_metadata" ("key" varchar NOT NULL PRIMARY KEY, "value" varchar, "created_at" datetime(6) NOT NULL, "updated_at" datetime(6) NOT NULL) /*application='Server'*/[0m
+  [1m[36mActiveRecord::InternalMetadata Load (0.2ms)[0m  [1m[34mSELECT * FROM "ar_internal_metadata" WHERE "ar_internal_metadata"."key" = 'environment' ORDER BY "ar_internal_metadata"."key" ASC LIMIT 1 /*application='Server'*/[0m
+  [1m[36mActiveRecord::InternalMetadata Create (0.1ms)[0m  [1m[32mINSERT INTO "ar_internal_metadata" ("key", "value", "created_at", "updated_at") VALUES ('environment', 'development', '2026-12-17 09:51:53.897798', '2026-12-17 09:51:53.897800') RETURNING "key" /*application='Server'*/[0m
+  [1m[36mActiveRecord::SchemaMigration Load (0.0ms)[0m  [1m[34mSELECT "schema_migrations"."version" FROM "schema_migrations" ORDER BY "schema_migrations"."version" ASC /*application='Server'*/[0m
+Migrating to CreateEvents (20261217094256)
+  [1m[36mTRANSACTION (0.1ms)[0m  [1m[35mBEGIN immediate TRANSACTION /*application='Server'*/[0m
+  [1m[35m (0.9ms)[0m  [1m[35mCREATE TABLE "events" ("id" integer PRIMARY KEY AUTOINCREMENT NOT NULL, "name" varchar NOT NULL, "description" text, "event_types" json DEFAULT '[]' NOT NULL, "configuration" json DEFAULT '{}' NOT NULL, "created_at" datetime(6) NOT NULL, "updated_at" datetime(6) NOT NULL) /*application='Server'*/[0m
+  [1m[35m (0.1ms)[0m  [1m[35mCREATE INDEX "index_events_on_created_at" ON "events" ("created_at") /*application='Server'*/[0m
+  [1m[36mActiveRecord::SchemaMigration Create (0.1ms)[0m  [1m[32mINSERT INTO "schema_migrations" ("version") VALUES ('20261217094256') RETURNING "version" /*application='Server'*/[0m
+  [1m[36mTRANSACTION (0.1ms)[0m  [1m[35mCOMMIT TRANSACTION /*application='Server'*/[0m
+  [1m[36mActiveRecord::SchemaMigration Load (0.0ms)[0m  [1m[34mSELECT "schema_migrations"."version" FROM "schema_migrations" ORDER BY "schema_migrations"."version" ASC /*application='Server'*/[0m
+Started GET "/api/events" for 127.0.0.1 at 2026-12-17 15:41:30 +0530
+  [1m[36mActiveRecord::SchemaMigration Load (0.2ms)[0m  [1m[34mSELECT "schema_migrations"."version" FROM "schema_migrations" ORDER BY "schema_migrations"."version" ASC /*application='Server'*/[0m
+Processing by Api::EventsController#index as JSON
+  [1m[36mEvent Load (0.1ms)[0m  [1m[34mSELECT "events".* FROM "events" ORDER BY "events"."created_at" DESC /*action='index',application='Server',controller='events'*/[0m
+  ↳ app/controllers/api/events_controller.rb:4:in 'Api::EventsController#index'
+Completed 200 OK in 23ms (Views: 1.1ms | ActiveRecord: 1.1ms (1 query, 0 cached) | GC: 0.0ms)
+
+
+Started GET "/api/events" for 127.0.0.1 at 2026-12-17 15:41:31 +0530
+Processing by Api::EventsController#index as JSON
+  [1m[36mEvent Load (0.2ms)[0m  [1m[34mSELECT "events".* FROM "events" ORDER BY "events"."created_at" DESC /*action='index',application='Server',controller='events'*/[0m
+  ↳ app/controllers/api/events_controller.rb:4:in 'Api::EventsController#index'
+Completed 200 OK in 2ms (Views: 1.5ms | ActiveRecord: 0.2ms (1 query, 0 cached) | GC: 0.0ms)
+
+
+Started GET "/api/events" for 127.0.0.1 at 2026-12-17 15:41:34 +0530
+Processing by Api::EventsController#index as JSON
+  [1m[36mEvent Load (0.2ms)[0m  [1m[34mSELECT "events".* FROM "events" ORDER BY "events"."created_at" DESC /*action='index',application='Server',controller='events'*/[0m
+  ↳ app/controllers/api/events_controller.rb:4:in 'Api::EventsController#index'
+Completed 200 OK in 7ms (Views: 2.1ms | ActiveRecord: 0.2ms (1 query, 0 cached) | GC: 0.0ms)
+
+
+Started GET "/api/events" for 127.0.0.1 at 2026-12-17 15:41:34 +0530
+Processing by Api::EventsController#index as JSON
+  [1m[36mEvent Load (0.8ms)[0m  [1m[34mSELECT "events".* FROM "events" ORDER BY "events"."created_at" DESC /*action='index',application='Server',controller='events'*/[0m
+  ↳ app/controllers/api/events_controller.rb:4:in 'Api::EventsController#index'
+Completed 200 OK in 3ms (Views: 1.9ms | ActiveRecord: 0.8ms (1 query, 0 cached) | GC: 0.0ms)
+
+
+Started POST "/api/events" for 127.0.0.1 at 2026-12-17 15:57:16 +0530
+Processing by Api::EventsController#create as JSON
+  Parameters: {"event" => {"name" => "my evebt", "description" => "sdfdddsdd", "event_types" => ["Questionnaire"], "configuration" => {"Questionnaire" => [{"name" => "ques1", "Deadline" => "121212-12-12T12:12", "questions" => nil}, {"name" => "ques2", "Deadline" => "121331-12-12T21:02", "questions" => nil}]}}}
+  [1m[36mTRANSACTION (0.1ms)[0m  [1m[35mBEGIN immediate TRANSACTION /*action='create',application='Server',controller='events'*/[0m
+  ↳ app/controllers/api/events_controller.rb:10:in 'Api::EventsController#create'
+  [1m[36mEvent Create (1.2ms)[0m  [1m[32mINSERT INTO "events" ("name", "description", "event_types", "configuration", "created_at", "updated_at") VALUES ('my evebt', 'sdfdddsdd', '["Questionnaire"]', '{"Questionnaire":[{"name":"ques1","Deadline":"121212-12-12T12:12","questions":null},{"name":"ques2","Deadline":"121331-12-12T21:02","questions":null}]}', '2026-12-17 10:27:17.004656', '2026-12-17 10:27:17.004656') RETURNING "id" /*action='create',application='Server',controller='events'*/[0m
+  ↳ app/controllers/api/events_controller.rb:10:in 'Api::EventsController#create'
+  [1m[36mTRANSACTION (6.2ms)[0m  [1m[35mCOMMIT TRANSACTION /*action='create',application='Server',controller='events'*/[0m
+  ↳ app/controllers/api/events_controller.rb:10:in 'Api::EventsController#create'
+Completed 201 Created in 19ms (Views: 0.3ms | ActiveRecord: 8.4ms (1 query, 0 cached) | GC: 0.0ms)
+
+
+Started GET "/api/events" for 127.0.0.1 at 2026-12-17 15:57:17 +0530
+Processing by Api::EventsController#index as JSON
+  [1m[36mEvent Load (3.1ms)[0m  [1m[34mSELECT "events".* FROM "events" ORDER BY "events"."created_at" DESC /*action='index',application='Server',controller='events'*/[0m
+  ↳ app/controllers/api/events_controller.rb:4:in 'Api::EventsController#index'
+Completed 200 OK in 8ms (Views: 4.9ms | ActiveRecord: 3.1ms (1 query, 0 cached) | GC: 0.0ms)
+
+
+Started GET "/api/events" for 127.0.0.1 at 2026-12-17 15:57:17 +0530
+Processing by Api::EventsController#index as JSON
+  [1m[36mEvent Load (0.2ms)[0m  [1m[34mSELECT "events".* FROM "events" ORDER BY "events"."created_at" DESC /*action='index',application='Server',controller='events'*/[0m
+  ↳ app/controllers/api/events_controller.rb:4:in 'Api::EventsController#index'
+Completed 200 OK in 4ms (Views: 2.0ms | ActiveRecord: 0.2ms (1 query, 0 cached) | GC: 0.0ms)
+
+
+Started POST "/api/events" for 127.0.0.1 at 2026-12-17 16:15:33 +0530
+Processing by Api::EventsController#create as JSON
+  Parameters: {"event" => {"name" => "121", "description" => "111", "event_types" => ["Questionnaire"], "configuration" => {"Questionnaire" => [{"name" => "aaa", "Deadline" => "121212-02-21T12:12", "questions" => nil}]}}}
+  [1m[36mTRANSACTION (0.1ms)[0m  [1m[35mBEGIN immediate TRANSACTION /*action='create',application='Server',controller='events'*/[0m
+  ↳ app/controllers/api/events_controller.rb:10:in 'Api::EventsController#create'
+  [1m[36mEvent Create (3.5ms)[0m  [1m[32mINSERT INTO "events" ("name", "description", "event_types", "configuration", "created_at", "updated_at") VALUES ('121', '111', '["Questionnaire"]', '{"Questionnaire":[{"name":"aaa","Deadline":"121212-02-21T12:12","questions":null}]}', '2026-12-17 10:45:33.135454', '2026-12-17 10:45:33.135454') RETURNING "id" /*action='create',application='Server',controller='events'*/[0m
+  ↳ app/controllers/api/events_controller.rb:10:in 'Api::EventsController#create'
+  [1m[36mTRANSACTION (7.0ms)[0m  [1m[35mCOMMIT TRANSACTION /*action='create',application='Server',controller='events'*/[0m
+  ↳ app/controllers/api/events_controller.rb:10:in 'Api::EventsController#create'
+Completed 201 Created in 16ms (Views: 0.3ms | ActiveRecord: 10.6ms (1 query, 0 cached) | GC: 0.0ms)
+
+
+Started GET "/api/events" for 127.0.0.1 at 2026-12-17 16:15:33 +0530
+Processing by Api::EventsController#index as JSON
+  [1m[36mEvent Load (2.0ms)[0m  [1m[34mSELECT "events".* FROM "events" ORDER BY "events"."created_at" DESC /*action='index',application='Server',controller='events'*/[0m
+  ↳ app/controllers/api/events_controller.rb:4:in 'Api::EventsController#index'
+Completed 200 OK in 5ms (Views: 2.8ms | ActiveRecord: 1.9ms (1 query, 0 cached) | GC: 0.0ms)
+
+
+Started GET "/api/events" for 127.0.0.1 at 2026-12-17 16:15:33 +0530
+Processing by Api::EventsController#index as JSON
+  [1m[36mEvent Load (0.4ms)[0m  [1m[34mSELECT "events".* FROM "events" ORDER BY "events"."created_at" DESC /*action='index',application='Server',controller='events'*/[0m
+  ↳ app/controllers/api/events_controller.rb:4:in 'Api::EventsController#index'
+Completed 200 OK in 3ms (Views: 2.5ms | ActiveRecord: 0.3ms (1 query, 0 cached) | GC: 0.0ms)
+
+
+Started GET "/api/events" for 127.0.0.1 at 2026-12-17 16:15:38 +0530
+Processing by Api::EventsController#index as JSON
+  [1m[36mEvent Load (0.4ms)[0m  [1m[34mSELECT "events".* FROM "events" ORDER BY "events"."created_at" DESC /*action='index',application='Server',controller='events'*/[0m
+  ↳ app/controllers/api/events_controller.rb:4:in 'Api::EventsController#index'
+Completed 200 OK in 8ms (Views: 7.0ms | ActiveRecord: 0.4ms (1 query, 0 cached) | GC: 0.0ms)
+
+
+Started GET "/api/events" for 127.0.0.1 at 2026-12-17 16:15:38 +0530
+Processing by Api::EventsController#index as JSON
+  [1m[36mEvent Load (0.3ms)[0m  [1m[34mSELECT "events".* FROM "events" ORDER BY "events"."created_at" DESC /*action='index',application='Server',controller='events'*/[0m
+  ↳ app/controllers/api/events_controller.rb:4:in 'Api::EventsController#index'
+Completed 200 OK in 6ms (Views: 5.2ms | ActiveRecord: 0.3ms (1 query, 0 cached) | GC: 0.0ms)
+
+

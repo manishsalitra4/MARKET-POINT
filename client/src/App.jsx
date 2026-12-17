@@ -2,11 +2,10 @@ import { BrowserRouter as Router, Routes, Route, NavLink } from "react-router-do
 import './App.css'
 import Signin from './components/signin'
 import Signup from './components/signup'
-import Events from './components/Events'
+import Events from './components/events'
 import EventCreation from "./components/EventCreation"
 import Lots from "./components/Lots"
 import InviteParticipants from "./components/InviteParticipants"
-import EventSetup from "./components/EventSetup" 
 
 function App() {
   return (
@@ -29,7 +28,6 @@ function App() {
           <Route path="/EventCreation" element={<EventCreation />} />
           <Route path="/Lots" element={<Lots />} />
           <Route path="/InviteParticipants" element={<InviteParticipants />} />
-          <Route path="/EventSetup" element={<EventSetup />} />
         </Routes>
       </div>
     </Router>
