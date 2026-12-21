@@ -18,7 +18,7 @@ const createDefaultConfiguration = () => ({
   }],
 });
 
-export default function EventSetup({ onCreateTab, onNextTab }) {
+export default function EventSetup({ onCreateTab, onNextTab, onEventCreated }) {
   const [formData, setFormData] = useState({
     eventName: "",
     description: "",
@@ -112,6 +112,7 @@ export default function EventSetup({ onCreateTab, onNextTab }) {
         throw new Error(result.errors?.join(", ") || "Could not create event.");
       }
 
+      onEventCreated?.(result.id);
       onNextTab?.();
     } catch (error) {
       setSaveError(error.message || "Could not create event.");

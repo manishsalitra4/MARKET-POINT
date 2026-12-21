@@ -1,17 +1,91 @@
-import React, { useState } from "react"
+import React, { useEffect, useState } from "react";
 
 function Events() {
   const [events, setEvents] = useState([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [loadError, setLoadError] = useState("");
+
+  useEffect(() => {
+    const controller = new AbortController();
+
+    const loadEvents = async () => {
+      try {
+        const response = await fetch("/api/events", {
+          signal: controller.signal,
+        });
+        if (!response.ok) {
+          throw new Error("Could not load events.");
+        }
+
+        const result = await response.json();
+        setEvents(Array.isArray(result) ? result : []);
+      } catch (error) {
+        if (error.name !== "AbortError") {
+          setLoadError(error.message || "Could not load events.");
+        }
+      } finally {
+        if (!controller.signal.aborted) {
+          setIsLoading(false);
+        }
+      }
+    };
+
+    loadEvents();
+    return () => controller.abort();
+  }, []);
 
   return (
-    <div>
-      <h2>Events Page</h2>
-      <ul>
-        <li>Event 1: Market Analysis Webinar - July 15, 2024</li>
-        <li>Event 2: Investment Strategies Workshop - August 10, 2024</li>
-        <li>Event 3: Financial Planning Seminar - September 5, 2024</li>    
-      </ul>
-    </div>
+    <main className="events-page">
+      <h2>Events</h2>
+      {isLoading && <p role="status">Loading events...</p>}
+      {loadError && <p role="alert">{loadError}</p>}
+      {!isLoading && !loadError && events.length === 0 && (
+        <p>No events have been created yet.</p>
+      )}
+
+      {!loadError && events.length > 0 && (
+        <ul className="event-list">
+          {events.map((event) => {
+            const configuration = event.configuration || {};
+            const savedQuestionnaires =
+              configuration.questionnaire_questions || {};
+            const configuredQuestionnaires = Array.isArray(
+              configuration.Questionnaire
+            )
+              ? configuration.Questionnaire.map(
+                  (questionnaire) => questionnaire.name
+                )
+              : [];
+            const questionnaireNames = [
+              ...new Set([
+                ...configuredQuestionnaires,
+                ...Object.keys(savedQuestionnaires),
+              ].filter(Boolean)),
+            ];
+
+            return (
+              <li key={event.id} className="event-card">
+                <article>
+                  <h3>{event.name}</h3>
+                  {event.description && <p>{event.description}</p>}
+                  {event.event_types?.length > 0 && (
+                    <p>
+                      <strong>Types:</strong> {event.event_types.join(", ")}
+                    </p>
+                  )}
+                  <p>
+                    <strong>Questionnaires:</strong>{" "}
+                    {questionnaireNames.length > 0
+                      ? questionnaireNames.join(", ")
+                      : "None"}
+                  </p>
+                </article>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+    </main>
   );
 }
 

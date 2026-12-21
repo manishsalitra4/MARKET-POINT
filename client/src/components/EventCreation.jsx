@@ -16,6 +16,7 @@ export default function EventCreation() {
     },
   ]);
   const [activeTabId, setActiveTabId] = useState("EventSetup");
+  const [eventId, setEventId] = useState(null);
   const nextCustomTabId = useRef(1);
   
   const createTab = (tabName) => {
@@ -86,6 +87,8 @@ export default function EventCreation() {
                 <TabComponent
                   onCreateTab={createTab}
                   onNextTab={goToNextTab}
+                  onEventCreated={setEventId}
+                  eventId={eventId}
                   questionnaireName={tab.questionnaireName}
                 />
               ) : (

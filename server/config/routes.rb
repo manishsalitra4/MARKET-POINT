@@ -6,7 +6,11 @@ Rails.application.routes.draw do
   get "up" => "rails/health#show", as: :rails_health_check
 
   namespace :api do
-    resources :events, only: %i[index create]
+    resources :events, only: %i[index create update]
+    post "signup", to: "users#create"
+    post "signin", to: "sessions#create"
+    get "session", to: "sessions#show"
+    delete "signout", to: "sessions#destroy"
   end
 
   # Defines the root path route ("/")
