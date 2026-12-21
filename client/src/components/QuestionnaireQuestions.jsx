@@ -1,18 +1,18 @@
 import React, { useState } from "react";
 import Input from "./Input";
 
-function QuestionnaireQuestions() {
+const newQuestion = () => ({
+  name: "",
+  description: "",
+  type: "text",
+  options: [{ key: "", value: "" }],
+});
+
+function QuestionnaireQuestions({ questionnaireName }) {
   const [questionData, setQuestionData] = useState([
     {
       title: "",
-      questions: [
-        {
-          name: "",
-          description: "",
-          type: "text",
-          options: [],
-        },
-      ],
+      questions: [newQuestion()],
     },
   ]);
 
@@ -21,38 +21,80 @@ function QuestionnaireQuestions() {
 
   const handleChange = (e, sectionIndex, questionIndex) => {
     const { name, value } = e.target;
-    const updated = [...questionData];
-    updated[sectionIndex].questions[questionIndex][name] = value;
+    const updated = questionData.map((section, currentSectionIndex) =>
+      currentSectionIndex === sectionIndex
+        ? {
+            ...section,
+            questions: section.questions.map((question, currentQuestionIndex) =>
+              currentQuestionIndex === questionIndex
+                ? { ...question, [name]: value }
+                : question
+            ),
+          }
+        : section
+    );
     setQuestionData(updated);
   };
   
   const addOption = (sectionIndex,questionIndex) => {
-    const updated = [...questionData];
-    updated[sectionIndex].questions[questionIndex].options.push({ key: "", value: "" });
+    const updated = questionData.map((section, currentSectionIndex) =>
+      currentSectionIndex === sectionIndex
+        ? {
+            ...section,
+            questions: section.questions.map((question, currentQuestionIndex) =>
+              currentQuestionIndex === questionIndex
+                ? {
+                    ...question,
+                    options: [...question.options, { key: "", value: "" }],
+                  }
+                : question
+            ),
+          }
+        : section
+    );
     setQuestionData(updated);
   };
 
-  const onChangeOptions = (field, newValue, questionIndex,optionIndex, sectionIndex) => {
-    const updated = [...questionData];
-    updated[sectionIndex].questions[questionIndex].options[optionIndex][field] = newValue;
+  const onChangeOptions = (sectionIndex, questionIndex, optionIndex, field, value) => {
+    const updated = questionData.map((section, currentSectionIndex) =>
+      currentSectionIndex === sectionIndex
+        ? {
+            ...section,
+            questions: section.questions.map((question, currentQuestionIndex) => {
+              if (currentQuestionIndex !== questionIndex) return question;
+
+              const options = [...question.options];
+              while (options.length <= optionIndex) {
+                options.push({ key: "", value: "" });
+              }
+              options[optionIndex] = { ...options[optionIndex], [field]: value };
+              return { ...question, options };
+            }),
+          }
+        : section
+    );
     setQuestionData(updated);
   };
 
  
   const addQuestion = (sectionIndex) => {
-    const updated = [...questionData];
-    updated[sectionIndex].questions.push({
-      name: "",
-      description: "",
-      type: "text",
-      options: [""],
-    });
+    const updated = questionData.map((section, currentSectionIndex) =>
+      currentSectionIndex === sectionIndex
+        ? { ...section, questions: [...section.questions, newQuestion()] }
+        : section
+    );
     setQuestionData(updated);
   };
 
   const removeQuestion = (sectionIndex, questionIndex) => {
-    const updated = [...questionData];
-    updated[sectionIndex].questions.splice(questionIndex, 1);
+    const updated = questionData.map((section, currentSectionIndex) =>
+      currentSectionIndex === sectionIndex
+        ? {
+            ...section,
+            questions: section.questions.filter((_, index) => index !== questionIndex),
+          }
+        : section
+    );
     setQuestionData(updated);
   };
 
@@ -62,14 +104,7 @@ function QuestionnaireQuestions() {
       ...questionData,
       {
         title: "",
-        questions: [
-          {
-            name: "",
-            description: "",
-            type: "text",
-            options: [""],
-          },
-        ],
+        questions: [newQuestion()],
       },
     ]);
   };
@@ -78,15 +113,18 @@ function QuestionnaireQuestions() {
     <div className="questionnaire-questions">
       {!started ? (
         <>
-          <h4>New Questionnaire</h4>
+          <h4>{questionnaireName || "New Questionnaire"}</h4>
           <p>
             Create a new questionnaire from scratch, or download a spreadsheet
             and add your questions.
           </p>
-          <button onClick={() => setStarted(true)}>+ New Questionnaire</button>
+          <button type="button" onClick={() => setStarted(true)}>
+            + New Questionnaire
+          </button>
         </>
       ) : (
         <div>
+          <h3>{questionnaireName}</h3>
           <div className="questions-section">
             <p>Questionnaire Description</p>
           </div>
@@ -99,8 +137,11 @@ function QuestionnaireQuestions() {
                   type="text"
                   value={section.title}
                   onChange={(e) => {
-                    const updated = [...questionData];
-                    updated[sIndex].title = e.target.value;
+                    const updated = questionData.map((currentSection, index) =>
+                      index === sIndex
+                        ? { ...currentSection, title: e.target.value }
+                        : currentSection
+                    );
                     setQuestionData(updated);
                   }}
                   className="input"

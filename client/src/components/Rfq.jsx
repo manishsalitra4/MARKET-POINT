@@ -1,18 +1,18 @@
-import React,{useState} from "react";  
+function Rfq({ onRemove, value, onChange }) {
+  const rfqs = value;
 
-function Rfq({onRemove}) {
-  const [rfqs, setRfqs] = useState([{ name: "", Deadline: "" }]);
-
-  const handleChange = (e) => {
+  const handleChange = (index, e) => {
     const { name, value } = e.target;
-    const updated = [...rfqs];
-    updated[index][name] = value;
-    setRfqs(updated);
+    const updated = rfqs.map((rfq, currentIndex) =>
+      currentIndex === index ? { ...rfq, [name]: value } : rfq
+    );
+    onChange(updated);
   };
 
   const removeRfq = (index) => {
-    setRfqs(rfqs.filter((_, i) => i !== index));
-    onRemove();
+    const updated = rfqs.filter((_, i) => i !== index);
+    onChange(updated);
+    if (updated.length === 0) onRemove();
   };
 
 
@@ -26,10 +26,10 @@ function Rfq({onRemove}) {
             type="datetime-local"
             name="Deadline"
             value={rfq.Deadline}
-            onChange={(e) => handleChange(e)}
+            onChange={(e) => handleChange(index, e)}
             className="input"
           />
-          <button onClick={() => removeRfq(index)}>
+          <button type="button" onClick={() => removeRfq(index)}>
             Remove RFQ
           </button>
         </div>

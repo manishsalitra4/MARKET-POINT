@@ -1,28 +1,18 @@
-import React, { useState } from "react";
-
-function Auction({onRemove}) {
-  const [auctionData, setAuctionData] = useState([
-    {
-      Deadline: "",
-      EventDirection: "",
-      EventType: "",
-      EventDurationValue: "",
-      EventDurationUnit: "",
-      MinBidChanges: "",
-      MaxBidChanges: ""
-    }
-  ]);
+function Auction({ onRemove, value, onChange }) {
+  const auctionData = value;
 
   const handleChange = (index, e) => {
     const { name, value } = e.target;
-    const updated = [...auctionData];
-    updated[index][name] = value;
-    setAuctionData(updated);
+    const updated = auctionData.map((auction, currentIndex) =>
+      currentIndex === index ? { ...auction, [name]: value } : auction
+    );
+    onChange(updated);
   };
 
   const removeAuction = (index) => {
-    setAuctionData(auctionData.filter((_, i) => i !== index));
-    onRemove();
+    const updated = auctionData.filter((_, i) => i !== index);
+    onChange(updated);
+    if (updated.length === 0) onRemove();
   };
 
   return (
@@ -42,10 +32,9 @@ function Auction({onRemove}) {
           <label>Event Direction:</label>
             <select
               name="EventDirection"
-              value={auction.EventDirection || "forward"}
+              value={auction.EventDirection || "Forward"}
               onChange={(e) => handleChange(index, e)}
               className="input"
-              defaultValue={"forward"}
             >
               <option value="Forward">Forward</option>
               <option value="Reverse">Reverse</option>
@@ -102,7 +91,9 @@ function Auction({onRemove}) {
             min={auction.MinBidChanges || 1}
           />
 
-          <button onClick={() => removeAuction(index)}>Remove Auction</button>
+          <button type="button" onClick={() => removeAuction(index)}>
+            Remove Auction
+          </button>
         </div>
       ))}
     </>

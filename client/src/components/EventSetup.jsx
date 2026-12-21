@@ -4,12 +4,29 @@ import Questionnaire from "./Questionnaire";
 import Rfq from "./Rfq";
 import Auction from "./Auction";
 
-export default function EventSetup() {
+const createDefaultConfiguration = () => ({
+  Questionnaire: [{ name: "", Deadline: "" }],
+  RFQ: [{ name: "", Deadline: "" }],
+  Auction: [{
+    Deadline: "",
+    EventDirection: "Forward",
+    EventType: "",
+    EventDurationValue: "1",
+    EventDurationUnit: "minutes",
+    MinBidChanges: "",
+    MaxBidChanges: "",
+  }],
+});
+
+export default function EventSetup({ onCreateTab, onNextTab }) {
   const [formData, setFormData] = useState({
     eventName: "",
     description: "",
     eventType: [],
   });
+  const [configuration, setConfiguration] = useState(createDefaultConfiguration);
+  const [isSaving, setIsSaving] = useState(false);
+  const [saveError, setSaveError] = useState("");
 
   const eventComponents = {
     Questionnaire: Questionnaire ,
@@ -24,6 +41,16 @@ export default function EventSetup() {
 
   const handleCheckboxChange = (e) => {
     const { name, checked } = e.target;
+
+    if (checked) {
+      setConfiguration((current) => {
+        if (current[name]?.length) return current;
+        return {
+          ...current,
+          [name]: createDefaultConfiguration()[name],
+        };
+      });
+    }
 
     setFormData((prevData) => {
       let updated = [...prevData.eventType];
@@ -53,6 +80,46 @@ export default function EventSetup() {
     }));
   };
 
+  const handleCreateEvent = async () => {
+    if (!formData.eventName.trim()) {
+      setSaveError("Enter an event name before continuing.");
+      return;
+    }
+
+    setIsSaving(true);
+    setSaveError("");
+
+    const selectedConfiguration = Object.fromEntries(
+      formData.eventType.map((type) => [type, configuration[type]])
+    );
+
+    try {
+      const response = await fetch("/api/events", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          event: {
+            name: formData.eventName.trim(),
+            description: formData.description,
+            event_types: formData.eventType,
+            configuration: selectedConfiguration,
+          },
+        }),
+      });
+      const result = await response.json().catch(() => ({}));
+
+      if (!response.ok) {
+        throw new Error(result.errors?.join(", ") || "Could not create event.");
+      }
+
+      onNextTab?.();
+    } catch (error) {
+      setSaveError(error.message || "Could not create event.");
+    } finally {
+      setIsSaving(false);
+    }
+  };
+
   return (
     <>
       <div className="step-content">
@@ -73,7 +140,7 @@ export default function EventSetup() {
           placeholder="Event Description"
           className="input"
         />
-
+ 
       
         <label>
           <input
@@ -107,8 +174,25 @@ export default function EventSetup() {
       <div className="rfq-auction-questionnaire-content">
         {formData.eventType.map((type) => {
           const Component = eventComponents[type];
-          return Component ? (<Component  onRemove={() => handleRemove(type)} />) : null;
+          return Component ? (
+            <Component
+              key={type}
+              value={configuration[type]}
+              onChange={(value) =>
+                setConfiguration((current) => ({ ...current, [type]: value }))
+              }
+              onRemove={() => handleRemove(type)}
+              onCreateTab={onCreateTab}
+            />
+          ) : null;
         })}
+      </div>
+
+      <div className="event-setup-actions">
+        <button type="button" onClick={handleCreateEvent} disabled={isSaving}>
+          {isSaving ? "Creating Event..." : "Create Event & Continue"}
+        </button>
+        {saveError && <p role="alert">{saveError}</p>}
       </div>
     </>
   );

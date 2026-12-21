@@ -9,7 +9,9 @@ export default function Input({
   addOption
 }) {
   const question = questionData[sectionIndex].questions[questionIndex];
-  console.log(question)
+  const updateOption = (optionIndex, field, value) =>
+    onChangeOptions(sectionIndex, questionIndex, optionIndex, field, value);
+
   return (
     
     <div className="input-container">
@@ -17,9 +19,9 @@ export default function Input({
         <>
           <label>Yes</label>
           <select
-            value={question.options?.find(o => o.key === "Yes")?.value || "Yes"}
+            value={question.options?.[0]?.value || "Yes"}
             onChange={(e) =>
-              onChangeOptions("Yes", e.target.value, sectionIndex, questionIndex)
+              updateOption(0, "value", e.target.value)
             }
             className="input"
           >
@@ -29,9 +31,9 @@ export default function Input({
 
           <label>No</label>
           <select
-            value={question.options?.find(o => o.key === "No")?.value || "No"}
+            value={question.options?.[1]?.value || "No"}
             onChange={(e) =>
-              onChangeOptions("No", e.target.value, sectionIndex, questionIndex)
+              updateOption(1, "value", e.target.value)
             }
             className="input"
           >
@@ -46,7 +48,7 @@ export default function Input({
           type="text"
           value={question.options?.[0]?.key || ""}
           onChange={(e) =>
-            onChangeOptions("key", e.target.value, sectionIndex, questionIndex)
+            updateOption(0, "key", e.target.value)
           }
           className="input"
         />
@@ -60,7 +62,7 @@ export default function Input({
                 type="text"
                 value={option.key || ""}
                 onChange={(e) =>
-                  onChangeOptions("key", e.target.value, sectionIndex, questionIndex, index)
+                  updateOption(index, "key", e.target.value)
                 }
                 className="input"
               />
@@ -68,7 +70,7 @@ export default function Input({
               <select
                 value={option.value || "Yes"}
                 onChange={(e) =>
-                  onChangeOptions("value", e.target.value, sectionIndex, questionIndex, index)
+                  updateOption(index, "value", e.target.value)
                 }
                 className="input"
               >
