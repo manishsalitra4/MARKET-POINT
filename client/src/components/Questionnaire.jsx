@@ -1,27 +1,37 @@
 import React, { useState } from "react";
 
-function Questionnaire({onRemove}) {
-  const [questionnaires, setQuestionnaires] = useState([
-    { name: "", Deadline: "" }
-  ]);
+function Questionnaire({ onRemove, onCreateTab, value, onChange }) {
+  const questionnaires = value;
+  const [tabError, setTabError] = useState("");
+  const [createdTabNames, setCreatedTabNames] = useState([]);
 
+  const handleCreateQuestionnaireTab = (name) => {
+    const normalizedName = name.trim().toLowerCase();
+    if (!normalizedName || createdTabNames.includes(normalizedName)) return;
+
+    const error = onCreateTab(name);
+    setTabError(error);
+    if (!error) {
+      setCreatedTabNames((current) => [...current, normalizedName]);
+    }
+  };
 
   const handleChange = (index, e) => {
     const { name, value } = e.target;
     const updated = [...questionnaires];
-    updated[index][name] = value;
-    setQuestionnaires(updated);
+    updated[index] = { ...updated[index], [name]: value };
+    onChange(updated);
   };
 
 
   const addQuestionnaire = () => {
-    setQuestionnaires([...questionnaires, { name: "", Deadline: "" }]);
+    onChange([...questionnaires, { name: "", Deadline: "" }]);
   };
 
 
   const removeQuestionnaire = (index) => {
     const updated = questionnaires.filter((_, i) => i !== index);
-    setQuestionnaires(updated);
+    onChange(updated);
 
     if (updated.length === 0) {
       onRemove();
@@ -42,6 +52,10 @@ function Questionnaire({onRemove}) {
               name="name"
               value={q.name}
               onChange={(e) => handleChange(index, e)}
+              onBlur={(e) => {
+                const name = e.currentTarget.value.trim();
+                if (name) handleCreateQuestionnaireTab(name);
+              }}
               className="input"
             />
           </label>
@@ -56,12 +70,13 @@ function Questionnaire({onRemove}) {
               className="input"
             />
           </label>
-          <button onClick={() => removeQuestionnaire(index)}>Remove Questionnaire</button>
+          <button type="button" onClick={() => removeQuestionnaire(index)}>
+            Remove Questionnaire
+          </button>
         </div>
       ))}
-      {questionnaires.length > 0 && (
-        <button onClick={addQuestionnaire}>Add Questionnaire</button>
-      )}
+      {tabError && <p role="alert">{tabError}</p>}
+      <button type="button" onClick={addQuestionnaire}>Add Questionnaire</button>
     </>
   );
 }
