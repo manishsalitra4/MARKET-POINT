@@ -14,6 +14,20 @@ module Api
       end
     end
 
+    def update
+      event = Event.find(params[:id])
+      attributes = event_params
+      if attributes.key?("configuration")
+        attributes["configuration"] = event.configuration.deep_merge(attributes["configuration"])
+      end
+
+      if event.update(attributes)
+        render json: event
+      else
+        render json: { errors: event.errors.full_messages }, status: :unprocessable_entity
+      end
+    end
+
     private
 
     def event_params

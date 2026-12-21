@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_17_094256) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_21_120000) do
   create_table "events", force: :cascade do |t|
     t.string "name", null: false
     t.text "description"
@@ -19,5 +19,15 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_17_094256) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["created_at"], name: "index_events_on_created_at"
+  end
+
+  create_table "users", force: :cascade do |t|
+    t.string "name", null: false
+    t.string "email", null: false
+    t.string "password_digest", null: false
+    t.string "role", default: "user", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["email"], name: "index_users_on_email", unique: true
   end
 end

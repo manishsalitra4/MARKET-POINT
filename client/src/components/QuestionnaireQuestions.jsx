@@ -8,7 +8,25 @@ const newQuestion = () => ({
   options: [{ key: "", value: "" }],
 });
 
-function QuestionnaireQuestions({ questionnaireName }) {
+const updateSectionAt = (sections, sectionIndex, updateSection) =>
+  sections.map((section, index) =>
+    index === sectionIndex ? updateSection(section) : section
+  );
+
+const updateQuestionAt = (
+  sections,
+  sectionIndex,
+  questionIndex,
+  updateQuestion
+) =>
+  updateSectionAt(sections, sectionIndex, (section) => ({
+    ...section,
+    questions: section.questions.map((question, index) =>
+      index === questionIndex ? updateQuestion(question) : question
+    ),
+  }));
+
+function QuestionnaireQuestions({ questionnaireName, eventId }) {
   const [questionData, setQuestionData] = useState([
     {
       title: "",
@@ -17,96 +35,112 @@ function QuestionnaireQuestions({ questionnaireName }) {
   ]);
 
   const [started, setStarted] = useState(false);
+  const [isSaving, setIsSaving] = useState(false);
+  const [saveError, setSaveError] = useState("");
+  const [saveStatus, setSaveStatus] = useState("");
 
-
-  const handleChange = (e, sectionIndex, questionIndex) => {
-    const { name, value } = e.target;
-    const updated = questionData.map((section, currentSectionIndex) =>
-      currentSectionIndex === sectionIndex
-        ? {
-            ...section,
-            questions: section.questions.map((question, currentQuestionIndex) =>
-              currentQuestionIndex === questionIndex
-                ? { ...question, [name]: value }
-                : question
-            ),
-          }
-        : section
-    );
-    setQuestionData(updated);
+  const updateQuestionData = (updater) => {
+    setQuestionData(updater);
+    setSaveStatus("unsaved");
+    setSaveError("");
   };
-  
-  const addOption = (sectionIndex,questionIndex) => {
-    const updated = questionData.map((section, currentSectionIndex) =>
-      currentSectionIndex === sectionIndex
-        ? {
-            ...section,
-            questions: section.questions.map((question, currentQuestionIndex) =>
-              currentQuestionIndex === questionIndex
-                ? {
-                    ...question,
-                    options: [...question.options, { key: "", value: "" }],
-                  }
-                : question
-            ),
-          }
-        : section
+
+
+  const handleChange = (event, sectionIndex, questionIndex) => {
+    const { name, value } = event.target;
+    updateQuestionData((currentData) =>
+      updateQuestionAt(currentData, sectionIndex, questionIndex, (question) => ({
+        ...question,
+        [name]: value,
+      }))
     );
-    setQuestionData(updated);
+  };
+
+  const addOption = (sectionIndex, questionIndex) => {
+    updateQuestionData((currentData) =>
+      updateQuestionAt(currentData, sectionIndex, questionIndex, (question) => ({
+        ...question,
+        options: [...question.options, { key: "", value: "" }],
+      }))
+    );
   };
 
   const onChangeOptions = (sectionIndex, questionIndex, optionIndex, field, value) => {
-    const updated = questionData.map((section, currentSectionIndex) =>
-      currentSectionIndex === sectionIndex
-        ? {
-            ...section,
-            questions: section.questions.map((question, currentQuestionIndex) => {
-              if (currentQuestionIndex !== questionIndex) return question;
-
-              const options = [...question.options];
-              while (options.length <= optionIndex) {
-                options.push({ key: "", value: "" });
-              }
-              options[optionIndex] = { ...options[optionIndex], [field]: value };
-              return { ...question, options };
-            }),
-          }
-        : section
+    updateQuestionData((currentData) =>
+      updateQuestionAt(currentData, sectionIndex, questionIndex, (question) => {
+        const options = [...question.options];
+        while (options.length <= optionIndex) {
+          options.push({ key: "", value: "" });
+        }
+        options[optionIndex] = { ...options[optionIndex], [field]: value };
+        return { ...question, options };
+      })
     );
-    setQuestionData(updated);
   };
 
- 
   const addQuestion = (sectionIndex) => {
-    const updated = questionData.map((section, currentSectionIndex) =>
-      currentSectionIndex === sectionIndex
-        ? { ...section, questions: [...section.questions, newQuestion()] }
-        : section
+    updateQuestionData((currentData) =>
+      updateSectionAt(currentData, sectionIndex, (section) => ({
+        ...section,
+        questions: [...section.questions, newQuestion()],
+      }))
     );
-    setQuestionData(updated);
   };
 
   const removeQuestion = (sectionIndex, questionIndex) => {
-    const updated = questionData.map((section, currentSectionIndex) =>
-      currentSectionIndex === sectionIndex
-        ? {
-            ...section,
-            questions: section.questions.filter((_, index) => index !== questionIndex),
-          }
-        : section
+    updateQuestionData((currentData) =>
+      updateSectionAt(currentData, sectionIndex, (section) => ({
+        ...section,
+        questions: section.questions.filter((_, index) => index !== questionIndex),
+      }))
     );
-    setQuestionData(updated);
   };
 
-
   const addSection = () => {
-    setQuestionData([
-      ...questionData,
+    updateQuestionData((currentData) => [
+      ...currentData,
       {
         title: "",
         questions: [newQuestion()],
       },
     ]);
+  };
+
+  const handleSave = async () => {
+    if (!eventId) {
+      setSaveError("Create the event before saving questionnaire questions.");
+      return;
+    }
+
+    setIsSaving(true);
+    setSaveError("");
+
+    try {
+      const response = await fetch(`/api/events/${eventId}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          event: {
+            configuration: {
+              questionnaire_questions: {
+                [questionnaireName]: questionData,
+              },
+            },
+          },
+        }),
+      });
+      const result = await response.json().catch(() => ({}));
+
+      if (!response.ok) {
+        throw new Error(result.errors?.join(", ") || "Could not save questionnaire.");
+      }
+
+      setSaveStatus("saved");
+    } catch (error) {
+      setSaveError(error.message || "Could not save questionnaire.");
+    } finally {
+      setIsSaving(false);
+    }
   };
 
   return (
@@ -137,12 +171,13 @@ function QuestionnaireQuestions({ questionnaireName }) {
                   type="text"
                   value={section.title}
                   onChange={(e) => {
-                    const updated = questionData.map((currentSection, index) =>
-                      index === sIndex
-                        ? { ...currentSection, title: e.target.value }
-                        : currentSection
+                    const { value } = e.target;
+                    updateQuestionData((currentData) =>
+                      updateSectionAt(currentData, sIndex, (currentSection) => ({
+                        ...currentSection,
+                        title: value,
+                      }))
                     );
-                    setQuestionData(updated);
                   }}
                   className="input"
                   placeholder={`Section ${sIndex + 1}`}
@@ -215,6 +250,13 @@ function QuestionnaireQuestions({ questionnaireName }) {
           <button type="button" onClick={addSection}>
             + Add Section
           </button>
+          <div className="questionnaire-save-actions">
+            <button type="button" onClick={handleSave} disabled={isSaving}>
+              {isSaving ? "Saving..." : "Save Questionnaire"}
+            </button>
+            {saveStatus === "saved" && <p role="status">Questionnaire saved.</p>}
+            {saveError && <p role="alert">{saveError}</p>}
+          </div>
         </div>
       )}
     </div>
