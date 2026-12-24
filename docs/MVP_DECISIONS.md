@@ -9,6 +9,10 @@
 - A different user must approve or reject the request; the requester cannot approve their own request.
 - A request must include a name, reason, estimated cost, currency, and needed-by date.
 - If a request is rejected, its requester can edit it and submit it again.
+- Signed-in internal users can view all requests in the shared organization.
+- Requesters can edit their own draft or rejected requests.
+- A different signed-in internal user can approve or reject a submitted request.
+- Participant accounts cannot access purchase requests or supplier quotes.
 - After approval, someone on the team creates an RFQ.
 - Team members record supplier quotes manually. Suppliers will not submit quotes through the app in this version.
 
@@ -22,7 +26,6 @@ User submits request -> another user approves or rejects
 
 ## Details still to decide during implementation planning
 
-- Which users are allowed to approve requests and create RFQs.
-- Which users can view each request and its quotes within the shared organization.
+- Which internal users can create RFQs.
 - Supported currencies and any tax or amount rules.
 - What quote details are stored and how quotes are compared.
