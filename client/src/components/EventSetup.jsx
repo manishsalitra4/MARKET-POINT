@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { Link } from "react-router-dom";
 import "../styles/EventCreation.css";
 import Questionnaire from "./Questionnaire";
 import Rfq from "./Rfq";
@@ -27,6 +28,7 @@ export default function EventSetup({ onCreateTab, onNextTab, onEventCreated }) {
   const [configuration, setConfiguration] = useState(createDefaultConfiguration);
   const [isSaving, setIsSaving] = useState(false);
   const [saveError, setSaveError] = useState("");
+  const [isUnauthorized, setIsUnauthorized] = useState(false);
 
   const eventComponents = {
     Questionnaire: Questionnaire ,
@@ -88,6 +90,7 @@ export default function EventSetup({ onCreateTab, onNextTab, onEventCreated }) {
 
     setIsSaving(true);
     setSaveError("");
+    setIsUnauthorized(false);
 
     const selectedConfiguration = Object.fromEntries(
       formData.eventType.map((type) => [type, configuration[type]])
@@ -107,6 +110,11 @@ export default function EventSetup({ onCreateTab, onNextTab, onEventCreated }) {
         }),
       });
       const result = await response.json().catch(() => ({}));
+
+      if (response.status === 401) {
+        setIsUnauthorized(true);
+        throw new Error("Please sign in to create an event.");
+      }
 
       if (!response.ok) {
         throw new Error(result.errors?.join(", ") || "Could not create event.");
@@ -193,7 +201,11 @@ export default function EventSetup({ onCreateTab, onNextTab, onEventCreated }) {
         <button type="button" onClick={handleCreateEvent} disabled={isSaving}>
           {isSaving ? "Creating Event..." : "Create Event & Continue"}
         </button>
-        {saveError && <p role="alert">{saveError}</p>}
+        {saveError && (
+          <p role="alert">
+            {saveError} {isUnauthorized && <Link to="/signin">Sign in now</Link>}
+          </p>
+        )}
       </div>
     </>
   );

@@ -1,5 +1,7 @@
 module Api
   class EventsController < ApplicationController
+    before_action :authenticate_user!
+
     def index
       render json: Event.order(created_at: :desc)
     end
