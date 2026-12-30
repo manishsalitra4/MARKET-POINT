@@ -7,6 +7,13 @@ Rails.application.routes.draw do
 
   namespace :api do
     resources :events, only: %i[index create update]
+    resources :purchase_requests, only: %i[index show create update] do
+      member do
+        post :submit
+        post :approve
+        post :reject
+      end
+    end
     post "signup", to: "users#create"
     post "signin", to: "sessions#create"
     get "session", to: "sessions#show"

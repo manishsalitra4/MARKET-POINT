@@ -5,6 +5,11 @@ class User < ApplicationRecord
 
   has_secure_password
 
+  has_many :purchase_requests,
+    class_name: "PurchaseRequest",
+    foreign_key: :requester_id,
+    dependent: :restrict_with_exception
+
   before_validation :normalize_email
 
   validates :name, presence: true

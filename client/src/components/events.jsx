@@ -1,9 +1,11 @@
 import React, { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
 
 function Events() {
   const [events, setEvents] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState("");
+  const [isUnauthorized, setIsUnauthorized] = useState(false);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -13,6 +15,10 @@ function Events() {
         const response = await fetch("/api/events", {
           signal: controller.signal,
         });
+        if (response.status === 401) {
+          setIsUnauthorized(true);
+          return;
+        }
         if (!response.ok) {
           throw new Error("Could not load events.");
         }
@@ -38,12 +44,17 @@ function Events() {
     <main className="events-page">
       <h2>Events</h2>
       {isLoading && <p role="status">Loading events...</p>}
+      {isUnauthorized && (
+        <p role="alert">
+          Please sign in to view events. <Link to="/signin">Sign in now</Link>.
+        </p>
+      )}
       {loadError && <p role="alert">{loadError}</p>}
-      {!isLoading && !loadError && events.length === 0 && (
+      {!isLoading && !isUnauthorized && !loadError && events.length === 0 && (
         <p>No events have been created yet.</p>
       )}
 
-      {!loadError && events.length > 0 && (
+      {!isUnauthorized && !loadError && events.length > 0 && (
         <ul className="event-list">
           {events.map((event) => {
             const configuration = event.configuration || {};

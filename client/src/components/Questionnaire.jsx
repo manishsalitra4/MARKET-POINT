@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 
-function Questionnaire({ onRemove, onCreateTab, value, onChange }) {
+function Questionnaire({ onRemove, onCreateTab, value, onChange, fieldErrors = {} }) {
   const questionnaires = value;
   const [tabError, setTabError] = useState("");
   const [createdTabNames, setCreatedTabNames] = useState([]);
@@ -48,6 +48,7 @@ function Questionnaire({ onRemove, onCreateTab, value, onChange }) {
           <label>
             Enter Name of Questionnaire:
             <input
+              id={`questionnaire-${index}-name`}
               type="text"
               name="name"
               value={q.name}
@@ -57,19 +58,36 @@ function Questionnaire({ onRemove, onCreateTab, value, onChange }) {
                 if (name) handleCreateQuestionnaireTab(name);
               }}
               className="input"
+              required
+              aria-invalid={Boolean(fieldErrors["configuration.Questionnaire[" + index + "].name"])}
+              aria-describedby={fieldErrors["configuration.Questionnaire[" + index + "].name"] ? `questionnaire-${index}-name-error` : undefined}
             />
           </label>
+          {fieldErrors["configuration.Questionnaire[" + index + "].name"] && (
+            <p id={`questionnaire-${index}-name-error`} role="alert">
+              {fieldErrors["configuration.Questionnaire[" + index + "].name"]}
+            </p>
+          )}
 
           <label>
             Deadline:
             <input
+              id={`questionnaire-${index}-deadline`}
               type="datetime-local"
               name="Deadline"
               value={q.Deadline}
               onChange={(e) => handleChange(index, e)}
               className="input"
+              required
+              aria-invalid={Boolean(fieldErrors["configuration.Questionnaire[" + index + "].Deadline"])}
+              aria-describedby={fieldErrors["configuration.Questionnaire[" + index + "].Deadline"] ? `questionnaire-${index}-deadline-error` : undefined}
             />
           </label>
+          {fieldErrors["configuration.Questionnaire[" + index + "].Deadline"] && (
+            <p id={`questionnaire-${index}-deadline-error`} role="alert">
+              {fieldErrors["configuration.Questionnaire[" + index + "].Deadline"]}
+            </p>
+          )}
           <button type="button" onClick={() => removeQuestionnaire(index)}>
             Remove Questionnaire
           </button>

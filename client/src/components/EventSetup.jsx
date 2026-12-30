@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { Link } from "react-router-dom";
 import "../styles/EventCreation.css";
 import Questionnaire from "./Questionnaire";
 import Rfq from "./Rfq";
@@ -27,6 +28,8 @@ export default function EventSetup({ onCreateTab, onNextTab, onEventCreated }) {
   const [configuration, setConfiguration] = useState(createDefaultConfiguration);
   const [isSaving, setIsSaving] = useState(false);
   const [saveError, setSaveError] = useState("");
+  const [fieldErrors, setFieldErrors] = useState({});
+  const [isUnauthorized, setIsUnauthorized] = useState(false);
 
   const eventComponents = {
     Questionnaire: Questionnaire ,
@@ -37,10 +40,14 @@ export default function EventSetup({ onCreateTab, onNextTab, onEventCreated }) {
   const handleChange = (e) => {
     const { name, value } = e.target;
     setFormData({ ...formData, [name]: value });
+    setFieldErrors({});
+    setSaveError("");
   };
 
   const handleCheckboxChange = (e) => {
     const { name, checked } = e.target;
+    setFieldErrors({});
+    setSaveError("");
 
     if (checked) {
       setConfiguration((current) => {
@@ -74,6 +81,8 @@ export default function EventSetup({ onCreateTab, onNextTab, onEventCreated }) {
   };
 
   const handleRemove = (type) => {
+    setFieldErrors({});
+    setSaveError("");
     setFormData((prev) => ({
       ...prev,
       eventType: prev.eventType.filter((t) => t !== type)
@@ -82,12 +91,15 @@ export default function EventSetup({ onCreateTab, onNextTab, onEventCreated }) {
 
   const handleCreateEvent = async () => {
     if (!formData.eventName.trim()) {
+      setFieldErrors({ name: "Enter an event name before continuing." });
       setSaveError("Enter an event name before continuing.");
       return;
     }
 
     setIsSaving(true);
     setSaveError("");
+    setFieldErrors({});
+    setIsUnauthorized(false);
 
     const selectedConfiguration = Object.fromEntries(
       formData.eventType.map((type) => [type, configuration[type]])
@@ -108,8 +120,28 @@ export default function EventSetup({ onCreateTab, onNextTab, onEventCreated }) {
       });
       const result = await response.json().catch(() => ({}));
 
+      if (response.status === 401) {
+        setIsUnauthorized(true);
+        throw new Error("Please sign in to create an event.");
+      }
+
       if (!response.ok) {
-        throw new Error(result.errors?.join(", ") || "Could not create event.");
+        const nextFieldErrors = {};
+        const messages = [];
+        (Array.isArray(result.errors) ? result.errors : []).forEach((error) => {
+          if (typeof error === "string") {
+            messages.push(error);
+          } else if (error?.field && error?.message) {
+            nextFieldErrors[error.field] = error.message;
+          }
+        });
+        setFieldErrors(nextFieldErrors);
+        throw new Error(
+          messages.join(", ") ||
+            (Object.keys(nextFieldErrors).length
+              ? "Review the highlighted fields and try again."
+              : "Could not create event.")
+        );
       }
 
       onEventCreated?.(result.id);
@@ -125,14 +157,22 @@ export default function EventSetup({ onCreateTab, onNextTab, onEventCreated }) {
     <>
       <div className="step-content">
         <h3>Step 1: Basic Info</h3>
+        <label htmlFor="event-name">Event name:</label>
         <input
+          id="event-name"
           type="text"
           name="eventName"
           value={formData.eventName}
           onChange={handleChange}
           placeholder="Event Name"
           className="input"
+          required
+          aria-invalid={Boolean(fieldErrors.name)}
+          aria-describedby={fieldErrors.name ? "event-name-error" : undefined}
         />
+        {fieldErrors.name && (
+          <p id="event-name-error" role="alert">{fieldErrors.name}</p>
+        )}
 
         <textarea
           name="description"
@@ -149,6 +189,7 @@ export default function EventSetup({ onCreateTab, onNextTab, onEventCreated }) {
             name="Questionnaire"
             onChange={handleCheckboxChange}
             checked={formData.eventType.includes("Questionnaire")}
+            aria-describedby={fieldErrors.event_types ? "event-types-error" : undefined}
           />
           Questionnaire
         </label>
@@ -158,6 +199,7 @@ export default function EventSetup({ onCreateTab, onNextTab, onEventCreated }) {
             name="RFQ"
             onChange={handleCheckboxChange}
             checked={formData.eventType.includes("RFQ")}
+            aria-describedby={fieldErrors.event_types ? "event-types-error" : undefined}
           />
           RFQ
         </label>
@@ -167,9 +209,13 @@ export default function EventSetup({ onCreateTab, onNextTab, onEventCreated }) {
             name="Auction"
             onChange={handleCheckboxChange}
             checked={formData.eventType.includes("Auction")}
+            aria-describedby={fieldErrors.event_types ? "event-types-error" : undefined}
           />
           Auction
         </label>
+        {fieldErrors.event_types && (
+          <p id="event-types-error" role="alert">{fieldErrors.event_types}</p>
+        )}
       </div>
 
       <div className="rfq-auction-questionnaire-content">
@@ -179,9 +225,12 @@ export default function EventSetup({ onCreateTab, onNextTab, onEventCreated }) {
             <Component
               key={type}
               value={configuration[type]}
-              onChange={(value) =>
+              fieldErrors={fieldErrors}
+              onChange={(value) => {
+                setFieldErrors({});
+                setSaveError("");
                 setConfiguration((current) => ({ ...current, [type]: value }))
-              }
+              }}
               onRemove={() => handleRemove(type)}
               onCreateTab={onCreateTab}
             />
@@ -193,7 +242,11 @@ export default function EventSetup({ onCreateTab, onNextTab, onEventCreated }) {
         <button type="button" onClick={handleCreateEvent} disabled={isSaving}>
           {isSaving ? "Creating Event..." : "Create Event & Continue"}
         </button>
-        {saveError && <p role="alert">{saveError}</p>}
+        {saveError && (
+          <p role="alert">
+            {saveError} {isUnauthorized && <Link to="/signin">Sign in now</Link>}
+          </p>
+        )}
       </div>
     </>
   );

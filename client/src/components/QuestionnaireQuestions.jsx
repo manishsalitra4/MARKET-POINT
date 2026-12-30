@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { Link } from "react-router-dom";
 import Input from "./Input";
 
 const newQuestion = () => ({
@@ -37,6 +38,7 @@ function QuestionnaireQuestions({ questionnaireName, eventId }) {
   const [started, setStarted] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
   const [saveError, setSaveError] = useState("");
+  const [isUnauthorized, setIsUnauthorized] = useState(false);
   const [saveStatus, setSaveStatus] = useState("");
 
   const updateQuestionData = (updater) => {
@@ -114,6 +116,7 @@ function QuestionnaireQuestions({ questionnaireName, eventId }) {
 
     setIsSaving(true);
     setSaveError("");
+    setIsUnauthorized(false);
 
     try {
       const response = await fetch(`/api/events/${eventId}`, {
@@ -131,8 +134,19 @@ function QuestionnaireQuestions({ questionnaireName, eventId }) {
       });
       const result = await response.json().catch(() => ({}));
 
+      if (response.status === 401) {
+        setIsUnauthorized(true);
+        throw new Error("Please sign in to save this questionnaire.");
+      }
+
       if (!response.ok) {
-        throw new Error(result.errors?.join(", ") || "Could not save questionnaire.");
+        const errorMessage = Array.isArray(result.errors)
+          ? result.errors
+              .map((error) => (typeof error === "string" ? error : error?.message))
+              .filter(Boolean)
+              .join(", ")
+          : "";
+        throw new Error(errorMessage || "Could not save questionnaire.");
       }
 
       setSaveStatus("saved");
@@ -255,7 +269,11 @@ function QuestionnaireQuestions({ questionnaireName, eventId }) {
               {isSaving ? "Saving..." : "Save Questionnaire"}
             </button>
             {saveStatus === "saved" && <p role="status">Questionnaire saved.</p>}
-            {saveError && <p role="alert">{saveError}</p>}
+            {saveError && (
+              <p role="alert">
+                {saveError} {isUnauthorized && <Link to="/signin">Sign in now</Link>}
+              </p>
+            )}
           </div>
         </div>
       )}
