@@ -140,7 +140,13 @@ function QuestionnaireQuestions({ questionnaireName, eventId }) {
       }
 
       if (!response.ok) {
-        throw new Error(result.errors?.join(", ") || "Could not save questionnaire.");
+        const errorMessage = Array.isArray(result.errors)
+          ? result.errors
+              .map((error) => (typeof error === "string" ? error : error?.message))
+              .filter(Boolean)
+              .join(", ")
+          : "";
+        throw new Error(errorMessage || "Could not save questionnaire.");
       }
 
       setSaveStatus("saved");
